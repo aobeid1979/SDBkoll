@@ -29,9 +29,9 @@ public class CompanyTests
     }
 
     [Fact]
-    public void Create_NullOrganizationNumber_Throws()
+    public void Create_WithoutOrganizationNumber_IsAllowed()
     {
-        Assert.Throws<ArgumentNullException>(() => Company.Create("Bilverkstad AB", null!));
+        Assert.Null(Company.Create("Bilverkstad AB").OrganizationNumber);
     }
 
     [Fact]
@@ -164,5 +164,18 @@ public class CompanyTests
     public void RemoveWorkplace_Unknown_ReturnsFalse()
     {
         Assert.False(CreateCompany().RemoveWorkplace(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void ChangeOrganizationNumber_SetsAndRemoves()
+    {
+        var company = Company.Create("Bilverkstad AB");
+        var number = OrganizationNumber.Parse("556036-0793");
+
+        company.ChangeOrganizationNumber(number);
+        Assert.Equal(number, company.OrganizationNumber);
+
+        company.ChangeOrganizationNumber(null);
+        Assert.Null(company.OrganizationNumber);
     }
 }

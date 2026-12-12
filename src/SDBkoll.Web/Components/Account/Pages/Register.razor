@@ -1,18 +1,19 @@
 @page "/account/register"
 @using System.ComponentModel.DataAnnotations
-@inject UserManager<AppUser> UserManager
+@inject AccountRegistration Registration
 @inject SignInManager<AppUser> SignInManager
 @inject NavigationManager Navigation
 
 @*
-    Create an account with email and password, then sign in at once.
-    For now anyone who can open the app can register; companies and invitations come in the
-    next steps of v0.7.0 (decision 0009). Email confirmation needs an email service (later).
+    Start using SDBkoll: create the company and its first user (email + password), then sign in at once.
+    Colleagues will be invited by the company later (v0.7.0, decision 0009); for now anyone who can open
+    the app can register a new company. Email confirmation needs an email service (later).
 *@
 
 <PageTitle>Create account – SDBkoll</PageTitle>
 
 <h1>Create account</h1>
+<p class="account-intro">Register your company and yourself as its first user.</p>
 
 @if (_errors.Count > 0)
 {
@@ -28,7 +29,18 @@
     <DataAnnotationsValidator />
 
     <div class="field">
-        <label for="email">Email</label>
+        <label for="company">Company name</label>
+        <InputText id="company" @bind-Value="Input.CompanyName" autocomplete="organization" />
+        <ValidationMessage For="() => Input.CompanyName" />
+    </div>
+
+    <div class="field">
+        <label for="orgnr">Organisation number <span class="optional">(optional)</span></label>
+        <InputText id="orgnr" @bind-Value="Input.OrganizationNumber" placeholder="NNNNNN-NNNN" />
+    </div>
+
+    <div class="field">
+        <label for="email">Your email</label>
         <InputText id="email" type="email" @bind-Value="Input.Email" autocomplete="username" />
         <ValidationMessage For="() => Input.Email" />
     </div>
@@ -66,24 +78,27 @@
 
     private async Task RegisterAsync()
     {
-        var email = Input.Email.Trim();
-
-        // The email address is also the user name, so people sign in with their email.
-        var user = new AppUser { UserName = email, Email = email };
-        var result = await UserManager.CreateAsync(user, Input.Password);
+        // Creates the company and the user together; nothing is kept if either is refused.
+        var result = await Registration.RegisterAsync(
+            new RegistrationRequest(Input.CompanyName, Input.OrganizationNumber, Input.Email, Input.Password));
         if (!result.Succeeded)
         {
-            // Identity's own messages: password rules, "email is already taken", …
-            _errors = result.Errors.Select(error => error.Description).ToList();
+            // Identity's own messages (password rules, "email is already taken", …) or ours.
+            _errors = result.Errors.ToList();
             return;
         }
 
-        await SignInManager.SignInAsync(user, isPersistent: false);
+        await SignInManager.SignInAsync(result.User!, isPersistent: false);
         Navigation.NavigateTo(ReturnUrls.Safe(ReturnUrl), forceLoad: true);
     }
 
     private sealed class RegisterInput
     {
+        [Required(ErrorMessage = "Enter the company name.")]
+        public string CompanyName { get; set; } = string.Empty;
+
+        public string? OrganizationNumber { get; set; }
+
         [Required(ErrorMessage = "Enter your email.")]
         [EmailAddress(ErrorMessage = "Enter a valid email address.")]
         public string Email { get; set; } = string.Empty;

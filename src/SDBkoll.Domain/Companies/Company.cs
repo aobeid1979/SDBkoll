@@ -18,7 +18,7 @@ public sealed class Company
 
     private readonly List<Workplace> _workplaces = [];
 
-    private Company(Guid id, string name, OrganizationNumber organizationNumber)
+    private Company(Guid id, string name, OrganizationNumber? organizationNumber)
     {
         Id = id;
         Name = name;
@@ -31,8 +31,11 @@ public sealed class Company
     /// <summary>The company name, for example "Bilverkstad i Jönköping AB".</summary>
     public string Name { get; private set; }
 
-    /// <summary>The Swedish organisation number.</summary>
-    public OrganizationNumber OrganizationNumber { get; }
+    /// <summary>
+    /// The Swedish organisation number, or <see langword="null"/> when not given yet
+    /// (it is optional at registration and can be added later).
+    /// </summary>
+    public OrganizationNumber? OrganizationNumber { get; private set; }
 
     /// <summary>
     /// How old a safety data sheet may be before it is due for review.
@@ -47,16 +50,15 @@ public sealed class Company
     /// Creates a new company with the default review policy and no workplaces.
     /// </summary>
     /// <param name="name">The company name. Surrounding spaces are removed.</param>
-    /// <param name="organizationNumber">The Swedish organisation number.</param>
+    /// <param name="organizationNumber">The Swedish organisation number, or <see langword="null"/> when not known yet.</param>
     /// <returns>The new company.</returns>
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty or too long.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="organizationNumber"/> is <see langword="null"/>.</exception>
-    public static Company Create(string name, OrganizationNumber organizationNumber)
-    {
-        ArgumentNullException.ThrowIfNull(organizationNumber);
+    public static Company Create(string name, OrganizationNumber? organizationNumber = null) =>
+        new(Guid.CreateVersion7(), ValidateName(name, MaxNameLength, nameof(name)), organizationNumber);
 
-        return new Company(Guid.CreateVersion7(), ValidateName(name, MaxNameLength, nameof(name)), organizationNumber);
-    }
+    /// <summary>Sets or removes the organisation number.</summary>
+    /// <param name="organizationNumber">The number, or <see langword="null"/> to remove it.</param>
+    public void ChangeOrganizationNumber(OrganizationNumber? organizationNumber) => OrganizationNumber = organizationNumber;
 
     /// <summary>Changes the company name.</summary>
     /// <param name="name">The new name. Surrounding spaces are removed.</param>
