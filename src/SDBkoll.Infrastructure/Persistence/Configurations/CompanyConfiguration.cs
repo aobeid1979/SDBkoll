@@ -37,7 +37,7 @@ internal sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(company => company.OrganizationNumber)
             .HasColumnName("organization_number")
             .HasMaxLength(11)
-            .HasConversion(number => number.Value, value => OrganizationNumber.Parse(value));
+            .HasConversion(number => number!.Value, value => OrganizationNumber.Parse(value));
 
         // Stored as the number of years, for example 3.
         builder.Property(company => company.ReviewPolicy)
