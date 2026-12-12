@@ -54,8 +54,10 @@ The main feature: upload a safety data sheet, and the product is filled in.
 - [ ] *Moved to later:* AI for the fields the rules cannot find
 
 ## ⏭️ v0.7.0 — Companies and accounts ([decision 0009](decisions/0009-accounts-with-aspnet-core-identity.md))
-- [ ] The database is required (#51)
-- [ ] Sign in; one company with several users
+- [x] The database is required (#51)
+- [x] User account tables (#52)
+- [x] Sign in and register; every page requires sign-in (#53)
+- [ ] One company with several users
 - [ ] Company settings, including its own review age
 - [ ] Each company sees only its own data
 

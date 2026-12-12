@@ -214,3 +214,65 @@ h1:focus {
     margin-top: 0.5rem;
     color: #6b4700;
 }
+
+/* ---- Sign-in and registration pages ---- */
+
+.account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.account-form .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.account-form input[type="email"],
+.account-form input[type="password"] {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.account-form small {
+    color: #666;
+}
+
+.account-form .validation-message {
+    color: #b00020;
+    font-size: 0.9rem;
+}
+
+.account-form button.primary {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 4px;
+    background: #1f4e78;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.account-form button.primary:hover {
+    background: #173b5c;
+}
+
+.account-error {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #e0a8a8;
+    border-radius: 4px;
+    background: #fdecec;
+    color: #7a1d1d;
+}
+
+ul.account-error {
+    padding-left: 1.8rem;
+}
+
+.account-switch {
+    margin-top: 1.25rem;
+}

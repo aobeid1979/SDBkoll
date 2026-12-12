@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Net.Http.Headers;
 
 using SDBkoll.Application.Documents;
@@ -5,6 +8,7 @@ using SDBkoll.Application.Exports;
 using SDBkoll.Application.Products;
 using SDBkoll.Application.SafetyDataSheets;
 using SDBkoll.Infrastructure;
+using SDBkoll.Infrastructure.Accounts;
 using SDBkoll.Infrastructure.Persistence;
 using SDBkoll.Web;
 using SDBkoll.Web.Components;
@@ -31,6 +35,39 @@ if (usesOldConnectionStringName)
 }
 
 builder.Services.AddInfrastructure(connectionString);
+
+// Sign-in (decision 0009): ASP.NET Core Identity with email + password and a cookie.
+// The user tables are in the same PostgreSQL database (SDBkollDbContext).
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
+    .AddIdentityCookies();
+builder.Services.AddIdentityCore<AppUser>(options =>
+    {
+        // Long passwords matter more than special characters.
+        options.Password.RequiredLength = 10;
+        options.Password.RequireNonAlphanumeric = false;
+        options.User.RequireUniqueEmail = true;
+
+        // After 5 wrong passwords, the account is locked for 5 minutes.
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddEntityFrameworkStores<SDBkollDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/account/login";
+    options.AccessDeniedPath = "/account/login";
+    options.Cookie.Name = "SDBkoll.SignIn";
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+    options.SlidingExpiration = true;
+});
+
+// Every page and download needs a signed-in user, unless it says [AllowAnonymous]
+// (the sign-in and registration pages, the error pages and the static files).
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 // The real system clock. Use cases ask TimeProvider for "today" so tests can use a fixed date.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -92,9 +129,21 @@ else
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+// CSS, scripts and images are needed by the sign-in page too.
+app.MapStaticAssets().AllowAnonymous();
+
+// Sign out. A POST with the antiforgery token from the form in the top bar, so another site
+// cannot sign the user out with a link.
+app.MapPost("/account/logout", async (SignInManager<AppUser> signInManager) =>
+{
+    await signInManager.SignOutAsync();
+    return Results.LocalRedirect("~/account/login");
+}).WithMetadata(new RequireAntiforgeryTokenAttribute());
 
 // Download the inventory as an Excel or PDF file. The export page (/products/export) is a form that
 // sends its options here; see ExportQuery for the parameter names.

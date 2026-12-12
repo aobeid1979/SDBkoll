@@ -1,0 +1,89 @@
+@page "/account/login"
+@using System.ComponentModel.DataAnnotations
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Navigation
+
+@*
+    Sign in with email and password (ASP.NET Core Identity, decision 0009).
+    A plain server-rendered form: signing in sets a cookie, which needs a normal HTTP request.
+    After 5 wrong passwords the account is locked for 5 minutes (Identity's lockout).
+*@
+
+<PageTitle>Sign in – SDBkoll</PageTitle>
+
+<h1>Sign in</h1>
+
+@if (_error is not null)
+{
+    <p class="account-error" role="alert">@_error</p>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="SignInAsync" FormName="login" class="account-form">
+    <DataAnnotationsValidator />
+
+    <div class="field">
+        <label for="email">Email</label>
+        <InputText id="email" type="email" @bind-Value="Input.Email" autocomplete="username" />
+        <ValidationMessage For="() => Input.Email" />
+    </div>
+
+    <div class="field">
+        <label for="password">Password</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="current-password" />
+        <ValidationMessage For="() => Input.Password" />
+    </div>
+
+    <label class="remember">
+        <InputCheckbox @bind-Value="Input.RememberMe" /> Keep me signed in on this computer
+    </label>
+
+    <button type="submit" class="primary">Sign in</button>
+</EditForm>
+
+<p class="account-switch">No account yet? <a href="@($"account/register{ReturnQuery}")">Create one</a></p>
+
+@code {
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = default!;
+
+    // The page the user wanted before being sent here (?returnUrl=/products/new).
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? _error;
+
+    private string ReturnQuery => string.IsNullOrEmpty(ReturnUrl) ? "" : "?returnUrl=" + Uri.EscapeDataString(ReturnUrl);
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        // The user name is the email address (see Register).
+        var result = await SignInManager.PasswordSignInAsync(
+            Input.Email.Trim(), Input.Password, Input.RememberMe, lockoutOnFailure: true);
+
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo(ReturnUrls.Safe(ReturnUrl), forceLoad: true);
+            return;
+        }
+
+        // The same message for an unknown email and a wrong password, so the page does not
+        // tell strangers which email addresses have an account.
+        _error = result.IsLockedOut
+            ? "Too many wrong passwords. The account is locked for a few minutes; try again later."
+            : "Wrong email or password.";
+    }
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Enter your email.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Enter your password.")]
+        public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
+    }
+}

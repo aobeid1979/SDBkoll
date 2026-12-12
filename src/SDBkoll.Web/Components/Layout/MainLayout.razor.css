@@ -58,3 +58,29 @@ nav ::deep a.active {
     margin: 0 auto;
     padding: 1.5rem;
 }
+
+/* Signed-in user and "Sign out", on the right of the top bar. */
+.user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+    font-size: 0.9rem;
+}
+
+.user-email {
+    color: #dce6f0;
+}
+
+.sign-out {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #dce6f0;
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+.sign-out:hover {
+    background: #173b5c;
+}

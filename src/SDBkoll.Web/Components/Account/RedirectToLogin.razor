@@ -1,0 +1,11 @@
+@inject NavigationManager Navigation
+
+@* Shown instead of a page that needs sign-in: sends the user to the sign-in page and back afterwards. *@
+
+@code {
+    protected override void OnInitialized()
+    {
+        var returnUrl = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.NavigateTo($"account/login?returnUrl={Uri.EscapeDataString(returnUrl)}", forceLoad: true);
+    }
+}

@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Sign-in** (step 1c of accounts): create an account and sign in with email and password; every page and download now needs a signed-in user. Sign out from the top bar. Passwords: at least 10 characters with upper case, lower case and a digit; 5 wrong attempts lock the account for 5 minutes. For now anyone who can open the app can register.
 - User account tables of ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, …; migration `AddUserAccounts`), step 1b of accounts. No sign-in pages yet.
 - CI: when a migration is missing, EF Core generates it and CI attaches it (and prints it in the log) for review.
 

@@ -154,6 +154,12 @@ dotnet user-secrets set "ConnectionStrings:SDBkoll" "Host=localhost;Port=5432;Da
 
 When the app starts, the log shows **`Storage: PostgreSQL`**.
 
+### Signing in
+
+Every page needs a signed-in user. The first time, open the app, click **Create one** on the
+sign-in page and register with your email and a password (at least 10 characters, with upper case,
+lower case and a digit). Accounts are stored in the same database (decision 0009).
+
 At startup the app checks the database and stops with one clear message if it cannot be used:
 *Cannot reach the PostgreSQL database …* → start Docker and run `docker compose up -d`;
 *The database is missing these migrations …* → run `dotnet ef database update` (see above).

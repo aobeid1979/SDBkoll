@@ -6,6 +6,19 @@
         <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
         <NavLink href="products">Products</NavLink>
     </nav>
+
+    @* The signed-in user and "Sign out" (a form: signing out must be a POST with an antiforgery token). *@
+    <AuthorizeView>
+        <Authorized>
+            <div class="user">
+                <span class="user-email">@context.User.Identity?.Name</span>
+                <form method="post" action="account/logout">
+                    <AntiforgeryToken />
+                    <button type="submit" class="sign-out">Sign out</button>
+                </form>
+            </div>
+        </Authorized>
+    </AuthorizeView>
 </header>
 
 <main class="content">
