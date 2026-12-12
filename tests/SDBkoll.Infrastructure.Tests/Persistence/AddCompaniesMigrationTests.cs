@@ -64,7 +64,7 @@ public sealed class AddCompaniesMigrationTests(PostgreSqlFixture database)
     }
 
     // Only the columns that existed before AddCompanies (no CompanyId yet).
-    private static Task InsertUserAsync(SDBkollDbContext context, string email) =>
+    private static Task<int> InsertUserAsync(SDBkollDbContext context, string email) =>
         context.Database.ExecuteSqlAsync($"""
             INSERT INTO "AspNetUsers" ("Id", "UserName", "NormalizedUserName", "Email", "NormalizedEmail",
                 "EmailConfirmed", "PhoneNumberConfirmed", "TwoFactorEnabled", "LockoutEnabled", "AccessFailedCount")
