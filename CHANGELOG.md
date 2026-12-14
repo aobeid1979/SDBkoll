@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Each company sees only its own data** (step 3 of accounts, decision 0009): products are linked to a company (migration `AddProductCompany`), and lists, search, editing, data sheets, PDF files and exports only show the signed-in user's company. Changing or deleting another company's product or data sheet fails, even with its id. Products from before move into "My company", or else the company registered first.
 - The sign-in cookie now carries the user's company (id and name); the company name is shown in the top bar. `ICurrentCompany` gives the signed-in user's company to the rest of the app, the base for keeping companies' data apart. Cookies from before companies existed ask the user to sign in again once.
 - **Companies** (step 2a of accounts): registering now creates the company (name, optional organisation number) and its first user. Every user belongs to one company (migration `AddCompanies`). Accounts created before this are put into one company called "My company". Products are linked to companies in the next step.
 - **Sign-in** (step 1c of accounts): create an account and sign in with email and password; every page and download now needs a signed-in user. Sign out from the top bar. Passwords: at least 10 characters with upper case, lower case and a digit; 5 wrong attempts lock the account for 5 minutes. For now anyone who can open the app can register.
@@ -14,6 +15,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - CI: when a migration is missing, EF Core generates it and CI attaches it (and prints it in the log) for review.
 
 ### Changed
+- The example products that were added at startup in Development are gone: with accounts, each company starts with its own empty inventory.
 - Identity, EF Core and `dotnet-ef` updated to **10.0.16**, which fixes GHSA-47j5-f64q-w7xc in ASP.NET Core Identity.
 - **The database is now required** ([decision 0009](docs/decisions/0009-accounts-with-aspnet-core-identity.md)): without a connection string the app stops at startup with the command to configure it, instead of keeping data in memory. User accounts (next) need a database.
 

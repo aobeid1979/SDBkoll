@@ -19,6 +19,13 @@ public sealed class EfDataSheetFileStore(IDbContextFactory<SDBkollDbContext> con
         ArgumentNullException.ThrowIfNull(content);
 
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+        // Only for a data sheet the current company can see (decision 0009).
+        if (!await context.SafetyDataSheets.AnyAsync(sheet => sheet.Id == sheetId, cancellationToken).ConfigureAwait(false))
+        {
+            throw new InvalidOperationException("The data sheet does not exist, or belongs to another company.");
+        }
+
         var file = await context.DataSheetFiles.FindAsync([sheetId], cancellationToken).ConfigureAwait(false);
         if (file is null)
         {

@@ -35,7 +35,7 @@ public sealed class SDBkollDbContextTests : IDisposable
         var entity = EntityType<ChemicalProduct>();
 
         Assert.Equal("products", entity.GetTableName());
-        string[] expected = ["added_at", "hazard_statements", "id", "last_changed_at", "location", "name", "pictograms", "supplier"];
+        string[] expected = ["added_at", "company_id", "hazard_statements", "id", "last_changed_at", "location", "name", "pictograms", "supplier"];
         Assert.Equal(expected, entity.GetProperties().Select(p => p.GetColumnName()).Order());
     }
 

@@ -188,6 +188,10 @@ namespace SDBkoll.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("added_at");
 
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("LastChangedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_changed_at");
@@ -220,6 +224,8 @@ namespace SDBkoll.Infrastructure.Persistence.Migrations
                         .HasColumnName("pictograms");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("products", (string)null);
                 });
@@ -399,6 +405,15 @@ namespace SDBkoll.Infrastructure.Persistence.Migrations
                     b.HasOne("SDBkoll.Infrastructure.Accounts.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SDBkoll.Domain.Products.ChemicalProduct", b =>
+                {
+                    b.HasOne("SDBkoll.Domain.Companies.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

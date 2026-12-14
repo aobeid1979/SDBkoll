@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
+using SDBkoll.Application.Companies;
+using SDBkoll.Domain.Companies;
 using SDBkoll.Infrastructure.Persistence;
 
 using Testcontainers.PostgreSql;
@@ -24,8 +26,35 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
             .UseNpgsql(_container.GetConnectionString())
             .Options);
 
+    /// <summary>
+    /// Creates a context limited to one company, as in the app after sign-in (decision 0009).
+    /// </summary>
+    public SDBkollDbContext CreateContext(Guid companyId) =>
+        new(new DbContextOptionsBuilder<SDBkollDbContext>()
+                .UseNpgsql(_container.GetConnectionString())
+                .Options,
+            new TestCurrentCompany(companyId));
+
+    /// <summary>The company created by <see cref="ResetAsync"/>; the repositories of most tests work in it.</summary>
+    public Guid DefaultCompanyId { get; private set; }
+
+    /// <summary>A context factory limited to one company.</summary>
+    public IDbContextFactory<SDBkollDbContext> ContextFactoryFor(Guid companyId) => new TestContextFactory(this, companyId);
+
+    /// <summary>Adds a company directly in the database (for tests with several companies).</summary>
+    public async Task<Guid> AddCompanyAsync(string name)
+    {
+        await using var context = CreateContext();
+        var company = Company.Create(name);
+        context.Companies.Add(company);
+        await context.SaveChangesAsync();
+        return company.Id;
+    }
+
     /// <summary>A factory for the repositories, connected to the test database.</summary>
-    public IDbContextFactory<SDBkollDbContext> ContextFactory => new TestContextFactory(this);
+    // The company is read when a context is created, because test classes create their repositories
+    // before ResetAsync has made the company.
+    public IDbContextFactory<SDBkollDbContext> ContextFactory => new TestContextFactory(this, companyId: null);
 
     public async Task InitializeAsync()
     {
@@ -39,15 +68,25 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     public async Task DisposeAsync() => await _container.DisposeAsync();
 
     /// <summary>Removes all rows, so every test starts with an empty database.</summary>
-    public async Task ResetAsync()
+    public async Task ResetAsync(bool addDefaultCompany = true)
     {
-        await using var context = CreateContext();
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE products, safety_data_sheets, safety_data_sheet_files, companies, \"AspNetUsers\" CASCADE");
+        await using (var context = CreateContext())
+        {
+            await context.Database.ExecuteSqlRawAsync("TRUNCATE products, safety_data_sheets, safety_data_sheet_files, companies, \"AspNetUsers\" CASCADE");
+        }
+
+        DefaultCompanyId = addDefaultCompany ? await AddCompanyAsync("Test company") : Guid.Empty;
     }
 
-    private sealed class TestContextFactory(PostgreSqlFixture fixture) : IDbContextFactory<SDBkollDbContext>
+    // companyId null = the fixture's DefaultCompanyId at the moment the context is created.
+    private sealed class TestContextFactory(PostgreSqlFixture fixture, Guid? companyId) : IDbContextFactory<SDBkollDbContext>
     {
-        public SDBkollDbContext CreateDbContext() => fixture.CreateContext();
+        public SDBkollDbContext CreateDbContext() => fixture.CreateContext(companyId ?? fixture.DefaultCompanyId);
+    }
+
+    private sealed class TestCurrentCompany(Guid companyId) : ICurrentCompany
+    {
+        public Guid? Id => companyId;
     }
 }
 

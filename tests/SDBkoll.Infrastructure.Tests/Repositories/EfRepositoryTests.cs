@@ -87,7 +87,9 @@ public sealed class EfRepositoryTests(PostgreSqlFixture database) : IAsyncLifeti
     {
         var sheet = SafetyDataSheet.Create(Guid.NewGuid(), new DateOnly(2025, 3, 10), "sv", "orphan.pdf");
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => _sheets.AddAsync(sheet));
+        // Refused before the database is asked (the product is not one of the company's), or by the
+        // database's foreign key: both are a DbUpdateException.
+        await Assert.ThrowsAnyAsync<DbUpdateException>(() => _sheets.AddAsync(sheet));
         Assert.Empty(await _sheets.ListAsync());
     }
 
