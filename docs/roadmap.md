@@ -58,6 +58,7 @@ The main feature: upload a safety data sheet, and the product is filled in.
 - [x] User account tables (#52)
 - [x] Sign in and register; every page requires sign-in (#53)
 - [x] A company per registration (#54)
+- [x] Each company sees only its own data (#56)
 - [ ] One company with several users
 - [ ] Company settings, including its own review age
 - [ ] Each company sees only its own data
