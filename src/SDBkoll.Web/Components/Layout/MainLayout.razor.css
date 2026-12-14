@@ -68,6 +68,10 @@ nav ::deep a.active {
     font-size: 0.9rem;
 }
 
+.user-company {
+    font-weight: 600;
+}
+
 .user-email {
     color: #dce6f0;
 }

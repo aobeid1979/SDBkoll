@@ -7,10 +7,11 @@
         <NavLink href="products">Products</NavLink>
     </nav>
 
-    @* The signed-in user and "Sign out" (a form: signing out must be a POST with an antiforgery token). *@
+    @* The company, the signed-in user and "Sign out" (a form: signing out must be a POST with an antiforgery token). *@
     <AuthorizeView>
         <Authorized>
             <div class="user">
+                <span class="user-company">@context.User.FindFirst(SDBkoll.Infrastructure.Accounts.AccountClaims.CompanyName)?.Value</span>
                 <span class="user-email">@context.User.Identity?.Name</span>
                 <form method="post" action="account/logout">
                     <AntiforgeryToken />
