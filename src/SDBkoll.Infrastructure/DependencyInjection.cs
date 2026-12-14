@@ -53,7 +53,8 @@ public static class DependencyInjection
         }
 
         // A factory instead of one shared context: each repository call gets its own context.
-        services.AddDbContextFactory<SDBkollDbContext>(options => options.UseNpgsql(connectionString));
+        // Scoped, so each context gets the current request's (or page's) ICurrentCompany.
+        services.AddDbContextFactory<SDBkollDbContext>(options => options.UseNpgsql(connectionString), ServiceLifetime.Scoped);
         services.AddScoped<IProductRepository, EfProductRepository>();
         services.AddScoped<ISafetyDataSheetRepository, EfSafetyDataSheetRepository>();
         services.AddScoped<IDataSheetFileStore, EfDataSheetFileStore>();

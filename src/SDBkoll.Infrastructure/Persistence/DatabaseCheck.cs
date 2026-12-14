@@ -43,7 +43,9 @@ public static class DatabaseCheck
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        var factory = services.GetService<IDbContextFactory<SDBkollDbContext>>();
+        // The context factory is scoped (each context gets the current company), so use a scope.
+        await using var scope = services.CreateAsyncScope();
+        var factory = scope.ServiceProvider.GetService<IDbContextFactory<SDBkollDbContext>>();
         if (factory is null)
         {
             return new DatabaseStatus(DatabaseState.InMemory, string.Empty, []);

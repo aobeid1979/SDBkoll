@@ -20,7 +20,7 @@ public sealed class AccountRegistrationTests(PostgreSqlFixture database) : IAsyn
 
     public async Task InitializeAsync()
     {
-        await database.ResetAsync();
+        await database.ResetAsync(addDefaultCompany: false);
 
         // The same Identity setup as the app (Program.cs), without the web parts.
         var services = new ServiceCollection();

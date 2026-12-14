@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
+using SDBkoll.Domain.Companies;
 using SDBkoll.Domain.Hazards;
 using SDBkoll.Domain.Products;
 
@@ -46,6 +47,15 @@ internal sealed class ChemicalProductConfiguration : IEntityTypeConfiguration<Ch
             .HasColumnName("supplier")
             .HasMaxLength(ChemicalProduct.MaxTextLength)
             .IsRequired();
+
+        // The company the product belongs to: a hidden ("shadow") property, set by SDBkollDbContext,
+        // so the domain class stays free of it. Deleting a company deletes its products.
+        builder.Property<Guid>(SDBkollDbContext.CompanyIdProperty)
+            .HasColumnName("company_id");
+        builder.HasOne<Company>()
+            .WithMany()
+            .HasForeignKey(SDBkollDbContext.CompanyIdProperty)
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Optional: NULL when no location is given.
         builder.Property(product => product.Location)
