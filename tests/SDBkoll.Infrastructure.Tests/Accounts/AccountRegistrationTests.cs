@@ -32,7 +32,8 @@ public sealed class AccountRegistrationTests(PostgreSqlFixture database) : IAsyn
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = true;
             })
-            .AddEntityFrameworkStores<SDBkollDbContext>();
+            .AddEntityFrameworkStores<SDBkollDbContext>()
+            .AddClaimsPrincipalFactory<CompanyClaimsPrincipalFactory>();
         services.AddScoped<AccountRegistration>();
         _services = services.BuildServiceProvider();
     }
@@ -128,5 +129,19 @@ public sealed class AccountRegistrationTests(PostgreSqlFixture database) : IAsyn
 
         Assert.False(result.Succeeded);
         Assert.Contains("company name", Assert.Single(result.Errors), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SignedInUser_CarriesTheCompanyIdAndName()
+    {
+        var registered = await RegisterAsync(Request());
+
+        await using var scope = _services!.CreateAsyncScope();
+        var factory = scope.ServiceProvider.GetRequiredService<IUserClaimsPrincipalFactory<AppUser>>();
+        var principal = await factory.CreateAsync(registered.User!);
+
+        Assert.Equal(registered.User!.CompanyId, AccountClaims.CompanyIdOf(principal));
+        Assert.Equal("Bilverkstad i Jönköping AB", principal.FindFirst(AccountClaims.CompanyName)?.Value);
+        Assert.Equal("ammar@example.se", principal.Identity?.Name);
     }
 }

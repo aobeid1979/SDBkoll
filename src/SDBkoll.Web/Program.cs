@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Net.Http.Headers;
 
+using SDBkoll.Application.Companies;
 using SDBkoll.Application.Documents;
 using SDBkoll.Application.Exports;
 using SDBkoll.Application.Products;
@@ -11,6 +13,7 @@ using SDBkoll.Infrastructure;
 using SDBkoll.Infrastructure.Accounts;
 using SDBkoll.Infrastructure.Persistence;
 using SDBkoll.Web;
+using SDBkoll.Web.Accounts;
 using SDBkoll.Web.Components;
 using SDBkoll.Web.Development;
 using SDBkoll.Web.Exports;
@@ -53,6 +56,7 @@ builder.Services.AddIdentityCore<AppUser>(options =>
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
     .AddEntityFrameworkStores<SDBkollDbContext>()
+    .AddClaimsPrincipalFactory<CompanyClaimsPrincipalFactory>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
 builder.Services.AddScoped<AccountRegistration>();
@@ -63,7 +67,26 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "SDBkoll.SignIn";
     options.ExpireTimeSpan = TimeSpan.FromDays(14);
     options.SlidingExpiration = true;
+
+    // A cookie from before companies existed has no company: ask the user to sign in again,
+    // so the new cookie carries the company. Identity's own check runs after it as before.
+    var identityCheck = options.Events.OnValidatePrincipal;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        if (AccountClaims.CompanyIdOf(context.Principal) is null)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            return;
+        }
+
+        await identityCheck(context);
+    };
 });
+
+// The signed-in user's company, for keeping each company's data apart.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentCompany, CurrentCompany>();
 
 // Every page and download needs a signed-in user, unless it says [AllowAnonymous]
 // (the sign-in and registration pages, the error pages and the static files).
