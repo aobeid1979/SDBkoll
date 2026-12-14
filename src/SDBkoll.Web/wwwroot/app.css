@@ -273,6 +273,23 @@ ul.account-error {
     padding-left: 1.8rem;
 }
 
+.account-intro {
+    margin-top: -0.5rem;
+    color: #555;
+}
+
+.account-form input:not([type="checkbox"]) {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.account-form .optional {
+    color: #777;
+    font-weight: normal;
+}
+
 .account-switch {
     margin-top: 1.25rem;
 }

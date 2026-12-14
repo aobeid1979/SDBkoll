@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
+using SDBkoll.Domain.Companies;
 using SDBkoll.Domain.Products;
 using SDBkoll.Domain.SafetyDataSheets;
 using SDBkoll.Infrastructure.Accounts;
@@ -27,6 +28,9 @@ public sealed class SDBkollDbContext(DbContextOptions<SDBkollDbContext> options)
 
     /// <summary>The safety data sheets (table <c>safety_data_sheets</c>).</summary>
     public DbSet<SafetyDataSheet> SafetyDataSheets => Set<SafetyDataSheet>();
+
+    /// <summary>The customer companies (table <c>companies</c>).</summary>
+    public DbSet<Company> Companies => Set<Company>();
 
     /// <summary>The PDF files of the safety data sheets (table <c>safety_data_sheet_files</c>).</summary>
     public DbSet<StoredDataSheetFile> DataSheetFiles => Set<StoredDataSheetFile>();

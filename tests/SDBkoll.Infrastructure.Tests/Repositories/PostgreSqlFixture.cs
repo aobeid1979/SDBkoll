@@ -42,7 +42,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     public async Task ResetAsync()
     {
         await using var context = CreateContext();
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE products, safety_data_sheets, safety_data_sheet_files");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE products, safety_data_sheets, safety_data_sheet_files, companies, \"AspNetUsers\" CASCADE");
     }
 
     private sealed class TestContextFactory(PostgreSqlFixture fixture) : IDbContextFactory<SDBkollDbContext>
