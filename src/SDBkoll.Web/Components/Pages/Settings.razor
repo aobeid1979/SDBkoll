@@ -4,7 +4,7 @@
 @using SDBkoll.Application.Companies
 @using SDBkoll.Domain.SafetyDataSheets
 @using SDBkoll.Infrastructure.Accounts
-@inject CompanySettings Settings
+@inject CompanySettings CompanySettingsService
 @inject ICurrentCompany CurrentCompany
 @inject UserManager<AppUser> UserManager
 @inject SignInManager<AppUser> SignInManager
@@ -83,7 +83,7 @@
         // On the first visit: the stored settings. When the form is sent: what the user typed.
         if (Input is null)
         {
-            var values = await Settings.GetAsync(CompanyId);
+            var values = await CompanySettingsService.GetAsync(CompanyId);
             Input = values is null
                 ? new()
                 : new() { Name = values.Name, OrganizationNumber = values.OrganizationNumber, ReviewYears = values.ReviewYears };
@@ -92,7 +92,7 @@
 
     private async Task SaveAsync()
     {
-        _errors = (await Settings.SaveAsync(CompanyId, new CompanySettingsValues(Input!.Name, Input.OrganizationNumber, Input.ReviewYears))).ToList();
+        _errors = (await CompanySettingsService.SaveAsync(CompanyId, new CompanySettingsValues(Input!.Name, Input.OrganizationNumber, Input.ReviewYears))).ToList();
         if (_errors.Count > 0)
         {
             return;
