@@ -80,13 +80,21 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // On the first visit: the stored settings. When the form is sent: what the user typed.
-        if (Input is null)
+        // When the form is sent, Input holds what the user typed; keep it.
+        if (Input is not null)
         {
-            var values = await CompanySettingsService.GetAsync(CompanyId);
-            Input = values is null
-                ? new()
-                : new() { Name = values.Name, OrganizationNumber = values.OrganizationNumber, ReviewYears = values.ReviewYears };
+            return;
+        }
+
+        // First visit: give the form a model at once. Blazor already renders the page while the
+        // settings are loading (at the "await" below), and EditForm throws without a model.
+        Input = new();
+        var values = await CompanySettingsService.GetAsync(CompanyId);
+        if (values is not null)
+        {
+            Input.Name = values.Name;
+            Input.OrganizationNumber = values.OrganizationNumber;
+            Input.ReviewYears = values.ReviewYears;
         }
     }
 

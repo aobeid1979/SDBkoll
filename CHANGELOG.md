@@ -23,6 +23,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Identity, EF Core and `dotnet-ef` updated to **10.0.16**, which fixes GHSA-47j5-f64q-w7xc in ASP.NET Core Identity.
 - **The database is now required** ([decision 0009](docs/decisions/0009-accounts-with-aspnet-core-identity.md)): without a connection string the app stops at startup with the command to configure it, instead of keeping data in memory. User accounts (next) need a database.
 
+### Fixed
+- The Settings page failed to open ("EditForm requires either a Model parameter…").
+
 ## [0.6.0] - 2026-12-09
 
 The app is now called SDBkoll. The original data sheet PDF is stored and can be opened,
