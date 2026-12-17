@@ -3,7 +3,7 @@
 @using SDBkoll.Application.Companies
 @using SDBkoll.Infrastructure.Accounts
 @inject CompanyInvitations Invitations
-@inject CompanyUsers Users
+@inject CompanyUsers CompanyUserList
 @inject ICurrentCompany CurrentCompany
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
@@ -112,7 +112,7 @@ else
 
     private async Task LoadAsync()
     {
-        _users = await Users.ListAsync(CompanyId);
+        _users = await CompanyUserList.ListAsync(CompanyId);
         _open = await Invitations.ListOpenAsync(CompanyId);
     }
 
