@@ -1,0 +1,153 @@
+@page "/users"
+@rendermode InteractiveServer
+@using SDBkoll.Application.Companies
+@using SDBkoll.Infrastructure.Accounts
+@inject CompanyInvitations Invitations
+@inject CompanyUsers CompanyUserList
+@inject ICurrentCompany CurrentCompany
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+@*
+    The company's users, and invitation links for colleagues (decision 0009).
+    Any user of the company may invite (there are no roles yet). A new link is shown once on this page:
+    only a fingerprint of its code is stored, so it cannot be shown again later. The colleague opens the
+    link, chooses a password and joins this company (/account/join).
+*@
+
+<PageTitle>Users – SDBkoll</PageTitle>
+
+<h1>Users</h1>
+
+@if (_users is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <section>
+        <h2>People who can sign in</h2>
+        <ul class="user-list">
+            @foreach (var user in _users)
+            {
+                <li>
+                    @user.Email
+                    @if (user.Email == _myEmail)
+                    {
+                        <span class="me">(you)</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section>
+        <h2>Invite a colleague</h2>
+        <p>
+            Create a link and send it to your colleague, for example by email. The link works once and for
+            @CompanyInvitations.ValidFor.Days days. Anyone who has the link can join your company, so only send it to the right person.
+        </p>
+        <button type="button" class="button" @onclick="CreateLinkAsync" disabled="@_busy">Create invitation link</button>
+
+        @if (_newLink is not null)
+        {
+            <div class="new-link" role="status">
+                <label for="new-link">Copy this link now. It is only shown once.</label>
+                <input id="new-link" type="text" readonly value="@_newLink" onfocus="this.select()" />
+                <small>Works until @FormatTime(_newLinkExpiresAt).</small>
+            </div>
+        }
+    </section>
+
+    <section>
+        <h2>Open invitations</h2>
+        @if (_open!.Count == 0)
+        {
+            <p class="empty">No open invitations.</p>
+        }
+        else
+        {
+            <table class="invitations">
+                <thead>
+                    <tr><th>Created</th><th>By</th><th>Works until</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var invitation in _open)
+                    {
+                        <tr>
+                            <td>@FormatTime(invitation.CreatedAt)</td>
+                            <td>@invitation.CreatedByEmail</td>
+                            <td>@FormatTime(invitation.ExpiresAt)</td>
+                            <td>
+                                <button type="button" class="button secondary" disabled="@_busy"
+                                        @onclick="() => CancelAsync(invitation.Id)">Cancel</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    private IReadOnlyList<CompanyUser>? _users;
+    private IReadOnlyList<OpenInvitation>? _open;
+    private string? _myEmail;
+    private string? _newLink;
+    private DateTimeOffset _newLinkExpiresAt;
+    private bool _busy;
+
+    // The page needs a signed-in user, and every signed-in user has a company (the cookie is checked).
+    private Guid CompanyId => CurrentCompany.Id ?? throw new InvalidOperationException("The signed-in user has no company.");
+
+    protected override async Task OnInitializedAsync()
+    {
+        _myEmail = (await AuthenticationState).User.Identity?.Name;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _users = await CompanyUserList.ListAsync(CompanyId);
+        _open = await Invitations.ListOpenAsync(CompanyId);
+    }
+
+    private async Task CreateLinkAsync()
+    {
+        _busy = true;
+        try
+        {
+            var created = await Invitations.CreateAsync(CompanyId, _myEmail ?? "unknown");
+            _newLink = Navigation.ToAbsoluteUri("account/join?token=" + Uri.EscapeDataString(created.Token)).ToString();
+            _newLinkExpiresAt = created.ExpiresAt;
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CancelAsync(Guid invitationId)
+    {
+        _busy = true;
+        try
+        {
+            await Invitations.CancelAsync(CompanyId, invitationId);
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Shown in local time, like the dates on the product pages.
+    private string FormatTime(DateTimeOffset time) =>
+        TimeZoneInfo.ConvertTime(time, Clock.LocalTimeZone)
+            .ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+}

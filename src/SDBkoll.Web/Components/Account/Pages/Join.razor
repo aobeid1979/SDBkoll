@@ -1,0 +1,129 @@
+@page "/account/join"
+@using System.ComponentModel.DataAnnotations
+@inject CompanyInvitations Invitations
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Navigation
+
+@*
+    Join a company with an invitation link from a colleague (decision 0009): /account/join?token=…
+    The colleague chooses an email and a password, and is signed in to the company that sent the link.
+    The link works once; an unknown, used or expired link gets the same message.
+*@
+
+<PageTitle>Join – SDBkoll</PageTitle>
+
+@* Do not send the link (with its code) to other sites as the "Referer". *@
+<HeadContent>
+    <meta name="referrer" content="no-referrer" />
+</HeadContent>
+
+@if (_invitation is null && !_formSent)
+{
+    <h1>Join SDBkoll</h1>
+    <p class="account-error" role="alert">@CompanyInvitations.InvalidLinkMessage</p>
+    <p class="account-switch">Already have an account? <a href="account/login">Sign in</a></p>
+}
+else
+{
+    <h1>Join @CompanyName</h1>
+    @if (_invitation is not null)
+    {
+        <p class="account-intro">@_invitation.InvitedBy has invited you to use SDBkoll in @_invitation.CompanyName.</p>
+    }
+
+    @if (_errors.Count > 0)
+    {
+        <ul class="account-error" role="alert">
+            @foreach (var error in _errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    }
+
+    <EditForm Model="Input" method="post" OnValidSubmit="JoinAsync" FormName="join" class="account-form">
+        <DataAnnotationsValidator />
+        @* The code travels with the form, so the POST does not depend on the address bar. *@
+        <InputText type="hidden" @bind-Value="Input.Token" />
+
+        <div class="field">
+            <label for="email">Your email</label>
+            <InputText id="email" type="email" @bind-Value="Input.Email" autocomplete="username" />
+            <ValidationMessage For="() => Input.Email" />
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="new-password" />
+            <small>At least 10 characters, with an upper-case letter, a lower-case letter and a digit.</small>
+            <ValidationMessage For="() => Input.Password" />
+        </div>
+
+        <div class="field">
+            <label for="confirm">Repeat password</label>
+            <InputText id="confirm" type="password" @bind-Value="Input.ConfirmPassword" autocomplete="new-password" />
+            <ValidationMessage For="() => Input.ConfirmPassword" />
+        </div>
+
+        <button type="submit" class="primary">Join @CompanyName</button>
+    </EditForm>
+}
+
+@code {
+    [SupplyParameterFromForm]
+    private JoinInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "token")]
+    private string? Token { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private InvitationInfo? _invitation;
+    private List<string> _errors = [];
+
+    // True when the form was sent. The form is then shown even if the link stopped working meanwhile
+    // (e.g. the button was clicked twice), because Blazor needs the form on the page to handle the POST;
+    // AcceptAsync then gives the invalid-link message.
+    private bool _formSent;
+
+    private string CompanyName => _invitation?.CompanyName ?? "SDBkoll";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // On the first visit the code comes from the link; when the form is sent, from the hidden field.
+        Input ??= new() { Token = Token ?? string.Empty };
+        _formSent = HttpMethods.IsPost(HttpContext.Request.Method);
+        _invitation = await Invitations.FindAsync(Input.Token);
+    }
+
+    private async Task JoinAsync()
+    {
+        var result = await Invitations.AcceptAsync(Input.Token, Input.Email, Input.Password);
+        if (!result.Succeeded)
+        {
+            // Identity's own messages (password rules, "email is already taken", …) or the invalid-link message.
+            _errors = result.Errors.ToList();
+            return;
+        }
+
+        await SignInManager.SignInAsync(result.User!, isPersistent: false);
+        Navigation.NavigateTo("", forceLoad: true);
+    }
+
+    private sealed class JoinInput
+    {
+        public string Token { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Enter your email.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Choose a password.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Repeat the password.")]
+        [Compare(nameof(Password), ErrorMessage = "The two passwords are not the same.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

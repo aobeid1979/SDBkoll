@@ -59,6 +59,9 @@ builder.Services.AddIdentityCore<AppUser>(options =>
     .AddSignInManager()
     .AddDefaultTokenProviders();
 builder.Services.AddScoped<AccountRegistration>();
+// The company's users page: invitation links for colleagues and the list of users.
+builder.Services.AddScoped<CompanyInvitations>();
+builder.Services.AddScoped<CompanyUsers>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/account/login";

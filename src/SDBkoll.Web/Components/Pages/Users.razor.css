@@ -1,0 +1,80 @@
+/* Styles for the users page only (Blazor scoped CSS). */
+
+section {
+    margin-bottom: 2rem;
+}
+
+.user-list {
+    padding-left: 1.2rem;
+}
+
+.me {
+    color: #666;
+}
+
+.button {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    background: #1f4e78;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: #173b5c;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.button.secondary {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid #1f4e78;
+    background: #fff;
+    color: #1f4e78;
+}
+
+.button.secondary:hover {
+    background: #eaf1f8;
+}
+
+/* The new link: easy to see and to copy. */
+.new-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 48rem;
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid #2e7d32;
+    border-radius: 4px;
+    background: #f1f8f1;
+}
+
+.new-link label {
+    font-weight: 600;
+}
+
+.new-link input {
+    padding: 0.4rem;
+    font-family: monospace;
+}
+
+.invitations {
+    border-collapse: collapse;
+}
+
+.invitations th,
+.invitations td {
+    padding: 0.4rem 0.8rem;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.empty {
+    color: #666;
+}
