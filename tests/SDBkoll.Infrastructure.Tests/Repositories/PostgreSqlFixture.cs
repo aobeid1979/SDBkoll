@@ -72,7 +72,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     {
         await using (var context = CreateContext())
         {
-            await context.Database.ExecuteSqlRawAsync("TRUNCATE products, safety_data_sheets, safety_data_sheet_files, companies, \"AspNetUsers\" CASCADE");
+            await context.Database.ExecuteSqlRawAsync("TRUNCATE products, safety_data_sheets, safety_data_sheet_files, invitations, companies, \"AspNetUsers\" CASCADE");
         }
 
         DefaultCompanyId = addDefaultCompany ? await AddCompanyAsync("Test company") : Guid.Empty;

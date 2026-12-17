@@ -55,6 +55,9 @@ public sealed class SDBkollDbContext(DbContextOptions<SDBkollDbContext> options,
     /// <summary>The customer companies (table <c>companies</c>).</summary>
     public DbSet<Company> Companies => Set<Company>();
 
+    /// <summary>Invitations to join a company (table <c>invitations</c>).</summary>
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+
     /// <summary>The PDF files of the safety data sheets (table <c>safety_data_sheet_files</c>).</summary>
     public DbSet<StoredDataSheetFile> DataSheetFiles => Set<StoredDataSheetFile>();
 
