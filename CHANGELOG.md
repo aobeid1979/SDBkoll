@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Invitation links, part A (no pages yet): a user can invite a colleague into the company with a link that works once and for 7 days; only a SHA-256 fingerprint of the link's code is stored (`CompanyInvitations`, migration `AddInvitations`).
 - **Each company sees only its own data** (step 3 of accounts, decision 0009): products are linked to a company (migration `AddProductCompany`), and lists, search, editing, data sheets, PDF files and exports only show the signed-in user's company. Changing or deleting another company's product or data sheet fails, even with its id. Products from before move into "My company", or else the company registered first.
 - The sign-in cookie now carries the user's company (id and name); the company name is shown in the top bar. `ICurrentCompany` gives the signed-in user's company to the rest of the app, the base for keeping companies' data apart. Cookies from before companies existed ask the user to sign in again once.
 - **Companies** (step 2a of accounts): registering now creates the company (name, optional organisation number) and its first user. Every user belongs to one company (migration `AddCompanies`). Accounts created before this are put into one company called "My company". Products are linked to companies in the next step.
