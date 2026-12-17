@@ -1,0 +1,121 @@
+@page "/settings"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@using SDBkoll.Application.Companies
+@using SDBkoll.Domain.SafetyDataSheets
+@using SDBkoll.Infrastructure.Accounts
+@inject CompanySettings CompanySettingsService
+@inject ICurrentCompany CurrentCompany
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Navigation
+
+@*
+    The company's settings (decision 0009): name, organisation number, and how old a safety data sheet
+    may be before it is due for review. Any user of the company may change them (no roles yet).
+    A normal form (not interactive), because the sign-in cookie is renewed after saving: it holds the
+    company name shown in the top bar.
+*@
+
+<PageTitle>Company settings – SDBkoll</PageTitle>
+
+<h1>Company settings</h1>
+
+@if (Saved && !HttpMethods.IsPost(HttpContext.Request.Method))
+{
+    <p class="saved" role="status">The settings are saved.</p>
+}
+
+@if (_errors.Count > 0)
+{
+    <ul class="account-error" role="alert">
+        @foreach (var error in _errors)
+        {
+            <li>@error</li>
+        }
+    </ul>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="SaveAsync" FormName="company-settings" class="account-form">
+    <DataAnnotationsValidator />
+
+    <div class="field">
+        <label for="company">Company name</label>
+        <InputText id="company" @bind-Value="Input.Name" autocomplete="organization" />
+        <ValidationMessage For="() => Input.Name" />
+    </div>
+
+    <div class="field">
+        <label for="orgnr">Organisation number <span class="optional">(optional)</span></label>
+        <InputText id="orgnr" @bind-Value="Input.OrganizationNumber" placeholder="NNNNNN-NNNN" />
+    </div>
+
+    <div class="field">
+        <label for="review">Review safety data sheets older than (years)</label>
+        <InputNumber id="review" @bind-Value="Input.ReviewYears" min="@ReviewPolicy.MinYears" max="@ReviewPolicy.MaxYears" />
+        <small>
+            A data sheet older than this is marked "due for review" in the product list: check with the supplier
+            for a newer version. The law sets no fixed age; @ReviewPolicy.Default.MaxAgeInYears years is a common choice.
+        </small>
+        <ValidationMessage For="() => Input.ReviewYears" />
+    </div>
+
+    <button type="submit" class="primary">Save</button>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+    private SettingsInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "saved")]
+    private bool Saved { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private List<string> _errors = [];
+
+    // The page needs a signed-in user, and every signed-in user has a company (the cookie is checked).
+    private Guid CompanyId => CurrentCompany.Id ?? throw new InvalidOperationException("The signed-in user has no company.");
+
+    protected override async Task OnInitializedAsync()
+    {
+        // On the first visit: the stored settings. When the form is sent: what the user typed.
+        if (Input is null)
+        {
+            var values = await CompanySettingsService.GetAsync(CompanyId);
+            Input = values is null
+                ? new()
+                : new() { Name = values.Name, OrganizationNumber = values.OrganizationNumber, ReviewYears = values.ReviewYears };
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _errors = (await CompanySettingsService.SaveAsync(CompanyId, new CompanySettingsValues(Input.Name, Input.OrganizationNumber, Input.ReviewYears))).ToList();
+        if (_errors.Count > 0)
+        {
+            return;
+        }
+
+        // Renew the sign-in cookie, so the top bar shows the new company name.
+        var user = await UserManager.GetUserAsync(HttpContext.User);
+        if (user is not null)
+        {
+            await SignInManager.RefreshSignInAsync(user);
+        }
+
+        Navigation.NavigateTo("settings?saved=true", forceLoad: true);
+    }
+
+    private sealed class SettingsInput
+    {
+        [Required(ErrorMessage = "Enter the company name.")]
+        public string Name { get; set; } = string.Empty;
+
+        public string? OrganizationNumber { get; set; }
+
+        [Range(ReviewPolicy.MinYears, ReviewPolicy.MaxYears, ErrorMessage = "Choose from {1} to {2} years.")]
+        public int ReviewYears { get; set; } = ReviewPolicy.Default.MaxAgeInYears;
+    }
+}
