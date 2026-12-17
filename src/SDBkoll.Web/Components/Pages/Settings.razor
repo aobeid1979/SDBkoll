@@ -65,7 +65,7 @@
 
 @code {
     [SupplyParameterFromForm]
-    private SettingsInput? Input { get; set; }
+    private SettingsInput Input { get; set; } = default!;
 
     [SupplyParameterFromQuery(Name = "saved")]
     private bool Saved { get; set; }
@@ -92,7 +92,7 @@
 
     private async Task SaveAsync()
     {
-        _errors = (await CompanySettingsService.SaveAsync(CompanyId, new CompanySettingsValues(Input!.Name, Input.OrganizationNumber, Input.ReviewYears))).ToList();
+        _errors = (await CompanySettingsService.SaveAsync(CompanyId, new CompanySettingsValues(Input.Name, Input.OrganizationNumber, Input.ReviewYears))).ToList();
         if (_errors.Count > 0)
         {
             return;
