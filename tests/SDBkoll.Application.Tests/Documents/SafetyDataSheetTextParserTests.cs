@@ -179,7 +179,9 @@ public class SafetyDataSheetTextParserTests
     [Fact]
     public void Parse_WindowsLineBreaks_GiveSameResult()
     {
-        var result = SafetyDataSheetTextParser.Parse(SwedishSheet.Replace("\n", "\r\n", StringComparison.Ordinal));
+        // ReplaceLineEndings, not Replace("\n", "\r\n"): in a Windows checkout this test file itself
+        // may have CRLF line breaks, and replacing again would give "\r\r\n".
+        var result = SafetyDataSheetTextParser.Parse(SwedishSheet.ReplaceLineEndings("\r\n"));
 
         Assert.Equal("Bromsrengöring Extra", result.ProductName);
         Assert.Equal("Verkstadsprodukter AB", result.Supplier);
