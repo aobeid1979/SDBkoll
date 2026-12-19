@@ -7,7 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- Company settings page (menu "Settings"): change the company name, the organisation number, and the review age for safety data sheets (1–10 years, default 3). The product list starts using the review age in the next step.
+- Company settings page (menu "Settings"): change the company name, the organisation number, and the review age for safety data sheets (1–10 years, default 3). The product list, its filters and the Excel/PDF export use this review age for "due for review".
 - Users page (menu "Users"): the company's users, a "Create invitation link" button (the link is shown once), and the open invitations with "Cancel".
 - Join page `/account/join?token=…`: a colleague opens the link, chooses an email and a password, and is signed in to the company that sent it.
 - Invitation links, part A (no pages yet): a user can invite a colleague into the company with a link that works once and for 7 days; only a SHA-256 fingerprint of the link's code is stored (`CompanyInvitations`, migration `AddInvitations`).

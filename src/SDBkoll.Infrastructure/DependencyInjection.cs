@@ -2,10 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+using SDBkoll.Application.Companies;
 using SDBkoll.Application.Documents;
 using SDBkoll.Application.Exports;
 using SDBkoll.Application.Products;
 using SDBkoll.Application.SafetyDataSheets;
+using SDBkoll.Infrastructure.Companies;
 using SDBkoll.Infrastructure.Documents;
 using SDBkoll.Infrastructure.Exports;
 using SDBkoll.Infrastructure.Persistence;
@@ -58,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, EfProductRepository>();
         services.AddScoped<ISafetyDataSheetRepository, EfSafetyDataSheetRepository>();
         services.AddScoped<IDataSheetFileStore, EfDataSheetFileStore>();
+        services.AddScoped<ICompanyReviewPolicy, EfCompanyReviewPolicy>();
         return services;
     }
 }
