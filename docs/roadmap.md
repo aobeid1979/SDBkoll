@@ -65,8 +65,10 @@ The main feature: upload a safety data sheet, and the product is filled in.
 - [ ] *Moved to later:* automated tests of the web pages (sign-in, join, settings)
 
 ## ⏭️ v0.8.0 — Risk assessment and reminders
-- [ ] Suggested risk assessment per product, editable by the user
-- [ ] Reminders for data sheets that are due for review or missing
+- [x] Automated tests of the web pages (#63)
+- [x] Overview on the home page: missing and due data sheets, "Needs attention" list (#65)
+- [ ] Risk assessment per product, suggested from the H-codes ([decision 0010](decisions/0010-risk-assessment-per-product.md)): domain, storage, page, visible in list, overview and export
+- [ ] *Later:* reminders by email (needs an email service)
 
 ## v1.0.0 — Pilot
 - [ ] Hosting
