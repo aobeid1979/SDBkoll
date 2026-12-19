@@ -1,3 +1,4 @@
+using SDBkoll.Application.Companies;
 using SDBkoll.Application.SafetyDataSheets;
 using SDBkoll.Domain.Hazards;
 using SDBkoll.Domain.SafetyDataSheets;
@@ -63,10 +64,14 @@ public sealed record ProductSummary(
 /// <param name="products">Where products are stored.</param>
 /// <param name="sheets">Where safety data sheets are stored.</param>
 /// <param name="timeProvider">Gives today's date. Injected so tests can use a fixed date.</param>
+/// <param name="reviewPolicy">
+/// The company's review age (Settings page); without one, <see cref="ReviewPolicy.Default"/> (3 years) is used.
+/// </param>
 public sealed class ListProducts(
     IProductRepository products,
     ISafetyDataSheetRepository sheets,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ICompanyReviewPolicy? reviewPolicy = null)
 {
     /// <summary>Loads all products, sorted by name (case-insensitive).</summary>
     /// <param name="cancellationToken">Cancels the operation.</param>
@@ -83,9 +88,10 @@ public sealed class ListProducts(
 
         var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
 
-        // There are no company accounts yet, so every product uses the default policy (3 years).
-        // When companies are added, the company's own ReviewPolicy is used here instead.
-        var policy = ReviewPolicy.Default;
+        // The company's own review age, chosen on the Settings page (default 3 years).
+        var policy = reviewPolicy is null
+            ? ReviewPolicy.Default
+            : await reviewPolicy.GetAsync(cancellationToken).ConfigureAwait(false);
 
         return allProducts
             .OrderBy(product => product.Name, StringComparer.OrdinalIgnoreCase)

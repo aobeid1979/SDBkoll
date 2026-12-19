@@ -1,3 +1,4 @@
+using SDBkoll.Application.Companies;
 using SDBkoll.Application.Products;
 using SDBkoll.Application.Tests.TestDoubles;
 using SDBkoll.Domain.Hazards;
@@ -102,6 +103,20 @@ public class ListProductsTests
         Assert.Equal(expected, summary.DataSheetStatus);
     }
 
+    [Theory]
+    [InlineData(5, 2022, 6, 1, DataSheetStatus.UpToDate)]     // 4 years old: fine with 5 years (default 3 would say due)
+    [InlineData(5, 2021, 6, 1, DataSheetStatus.DueForReview)] // 5 years old: due
+    [InlineData(1, 2025, 6, 1, DataSheetStatus.DueForReview)] // 1 year old with 1 year: due (default 3 would say fine)
+    public async Task ExecuteAsync_WithSheet_UsesTheCompanysReviewAge(int years, int year, int month, int day, DataSheetStatus expected)
+    {
+        var list = new ListProducts(_products, _sheets, new FixedTimeProvider(Today), new FixedReviewPolicy(ReviewPolicy.Create(years)));
+        AddSheet(AddHazardousProduct(), new DateOnly(year, month, day));
+
+        var summary = Assert.Single(await list.ExecuteAsync());
+
+        Assert.Equal(expected, summary.DataSheetStatus);
+    }
+
     [Fact]
     public async Task ExecuteAsync_SeveralRevisions_UsesNewest()
     {
@@ -182,5 +197,11 @@ public class ListProductsTests
         _products.Products.Add(ChemicalProduct.Create("Acetone", "Supplier", location: "Storage"));
 
         Assert.Equal("Storage", Assert.Single(await _listProducts.ExecuteAsync()).Location);
+    }
+
+    // The company's review age, as chosen on the Settings page.
+    private sealed class FixedReviewPolicy(ReviewPolicy policy) : ICompanyReviewPolicy
+    {
+        public Task<ReviewPolicy> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(policy);
     }
 }
