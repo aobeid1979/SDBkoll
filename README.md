@@ -72,6 +72,8 @@ src/
 tests/
   SDBkoll.Domain.Tests/
   SDBkoll.Application.Tests/
+  SDBkoll.Infrastructure.Tests/  Storage tests against a temporary PostgreSQL (needs Docker).
+  SDBkoll.Web.Tests/             The app in memory; pages are used like a browser (needs Docker).
 docs/
   roadmap.md                Phases and versions.
   decisions/                Architecture decision records: why we chose what we chose.

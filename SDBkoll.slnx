@@ -9,5 +9,6 @@
     <Project Path="tests/SDBkoll.Application.Tests/SDBkoll.Application.Tests.csproj" />
     <Project Path="tests/SDBkoll.Domain.Tests/SDBkoll.Domain.Tests.csproj" />
     <Project Path="tests/SDBkoll.Infrastructure.Tests/SDBkoll.Infrastructure.Tests.csproj" />
+    <Project Path="tests/SDBkoll.Web.Tests/SDBkoll.Web.Tests.csproj" />
   </Folder>
 </Solution>

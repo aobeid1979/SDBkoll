@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Tests of the web pages (`tests/SDBkoll.Web.Tests`): the real app runs in memory with a temporary PostgreSQL, and the tests use the pages like a browser: sign-in required, register, company settings (open, save, mistakes) and joining with an invitation link.
+
 ## [0.7.0] - 2026-12-19
 
 SDBkoll now has accounts. Each workshop signs in, has its own company and sees only its own
