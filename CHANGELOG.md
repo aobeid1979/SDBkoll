@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Risk assessment, step 1 of 4 ([decision 0010](docs/decisions/0010-risk-assessment-per-product.md), now *Accepted*): the domain model `RiskAssessment` (use, amount, frequency, exposure routes, risk level, protective measures, situations, accidents, further actions, result, next assessment, assessed by/at) and `RiskRules`, which suggest the severity, exposure routes, risk level, protective measures and special rules (CMR, allergenic, flammable) from the H-codes. No page yet.
 - **Overview** on the home page: the number of products, missing data sheets, data sheets due for review (with the company's review age) and up-to-date ones, a note about pictogram problems, and a "Needs attention" list (missing first, then the oldest data sheets, at most 10) with a link to each product. A new company sees a welcome with "Add your first product". The menu item "Home" is now "Overview".
 - The product list can open with a quick filter from the address, for example `/products?filter=NeedsAttention` (used by the overview).
 - Tests of the web pages (`tests/SDBkoll.Web.Tests`): the real app runs in memory with a temporary PostgreSQL, and the tests use the pages like a browser: sign-in required, register, company settings (open, save, mistakes) and joining with an invitation link.

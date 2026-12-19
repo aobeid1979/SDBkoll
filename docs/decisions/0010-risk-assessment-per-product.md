@@ -1,6 +1,6 @@
 # 10. Risk assessment per product, suggested from the hazard statements
 
-- **Status:** Proposed (for review before any code is written)
+- **Status:** Accepted (reviewed by the owner, #66; details below refined in #67)
 - **Date:** 2026-12-19
 
 ## Context
@@ -54,30 +54,31 @@ place. It records who changed it and when. A history of old versions can come la
 | Group | H-codes (examples) | Why |
 |-------|-------------------|-----|
 | High | H340, H350, H360 (and their "may" variants H341, H351, H361), H300, H310, H330, H314, H334, H372 | CMR, very toxic, corrosive, respiratory allergy, organ damage |
-| Medium | H301, H311, H331, H304, H317, H318, H370, H371, H373, H224, H225 | toxic, skin allergy, serious eye damage, very flammable |
-| Low | H302, H312, H332, H315, H319, H335, H336, H226, H228 | harmful, irritant, flammable |
-| None | no H-codes | nothing to suggest |
+| Medium | H301, H311, H331, H304, H317, H318, H370, H371, H373, H220, H222, H224, H225 | toxic, skin allergy, serious eye damage, extremely or highly flammable (gases, aerosols, liquids) |
+| Low | H302, H312, H332, H315, H319, H335, H336, H226, H228, and every other H2xx/H3xx code | harmful, irritant, flammable, other physical hazards |
+| None | no H-codes, or only EUH codes and environmental codes (H4xx) | nothing to raise: the level is low |
 
 **Exposure routes** from the H-codes: inhalation (H330–H336), skin/eyes (H310–H319), swallowing
 (H300–H304).
 
 **Risk level** = severity group, raised one step when the amount is *large* or the use is *daily*,
 and lowered one step when both are the smallest (*small* and *occasionally*), but never below
-*low*. CMR products are always at least *medium*.
+*low* and never above *high*. CMR products are always at least *medium*. Without hazard
+statements the level is always *low*.
 
 **Protective measures** suggested per route and property:
 
 - inhalation → good ventilation or local exhaust; respiratory protection when spraying or when the level is high;
 - skin → protective gloves suited to the product (the data sheet's section 8 says which);
 - eyes (H318, H319, H314) → eye protection or visor;
-- flammable (H224–H228) → no ignition sources, store in a fire cabinet;
+- flammable (H220–H228: gases, aerosols, liquids, solids) → no ignition sources, store in a fire cabinet;
 - CMR → consider replacing the product (substitution).
 
 ### Special rules shown as warnings, not decided by the app
 
 - **CMR** (H340, H341, H350, H351, H360, H361): AFS 2023:10 chapter 8 has special rules (substitution, register of exposed workers, and more).
 - **Allergenic** (H317, H334): special rules on training and, for some work, medical checks.
-- **Flammable** (H224–H226): the law on flammable and explosive goods (LBE) and MSBFS 2023:2 also apply.
+- **Flammable** (H220–H226: flammable gases, aerosols and liquids): the law on flammable and explosive goods (LBE) and MSBFS 2023:2 also apply.
 
 The app shows these warnings with the rule's name. It does not try to check that the rules are followed.
 
