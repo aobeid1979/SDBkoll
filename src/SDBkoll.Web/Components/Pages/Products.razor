@@ -174,8 +174,17 @@ else
 
     private string FilterClass(ProductFilter filter) => filter == _filter ? "filter selected" : "filter";
 
+    // The quick filter from the address, for example /products?filter=NeedsAttention (links on the home page).
+    [SupplyParameterFromQuery(Name = "filter")]
+    public string? FilterText { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        if (Enum.TryParse<ProductFilter>(FilterText, ignoreCase: true, out var filter) && Enum.IsDefined(filter))
+        {
+            _filter = filter;
+        }
+
         _products = await ListProducts.ExecuteAsync();
     }
 
