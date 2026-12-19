@@ -53,17 +53,18 @@ The main feature: upload a safety data sheet, and the product is filled in.
 - [x] Data sheet sample library, and private checks of real PDFs (#49). Real data sheets are not published, because they belong to their manufacturers.
 - [ ] *Moved to later:* AI for the fields the rules cannot find
 
-## ⏭️ v0.7.0 — Companies and accounts ([decision 0009](decisions/0009-accounts-with-aspnet-core-identity.md))
+## ✅ v0.7.0 — Companies and accounts ([decision 0009](decisions/0009-accounts-with-aspnet-core-identity.md))
 - [x] The database is required (#51)
 - [x] User account tables (#52)
 - [x] Sign in and register; every page requires sign-in (#53)
 - [x] A company per registration (#54)
+- [x] The signed-in user's company in the sign-in cookie (#55)
 - [x] Each company sees only its own data (#56)
-- [ ] One company with several users
-- [ ] Company settings, including its own review age
-- [ ] Each company sees only its own data
+- [x] One company with several users: invitation links, Users page and join page (#57, #58)
+- [x] Company settings, including its own review age (#59, #60, #61)
+- [ ] *Moved to later:* automated tests of the web pages (sign-in, join, settings)
 
-## v0.8.0 — Risk assessment and reminders
+## ⏭️ v0.8.0 — Risk assessment and reminders
 - [ ] Suggested risk assessment per product, editable by the user
 - [ ] Reminders for data sheets that are due for review or missing
 

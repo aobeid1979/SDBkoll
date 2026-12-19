@@ -6,25 +6,29 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-19
+
+SDBkoll now has accounts. Each workshop signs in, has its own company and sees only its own
+inventory. Colleagues join with an invitation link, and each company chooses its own review age.
+
+### ⚠️ Upgrading from 0.6.0
+- Run `dotnet tool restore`, then `dotnet ef database update --project src/SDBkoll.Infrastructure --connection "…"`.
+  Four migrations are applied: `AddUserAccounts`, `AddCompanies`, `AddProductCompany` and `AddInvitations`.
+- A database connection is now required. Then open the app and click **Create one** to register.
+- Products from before are moved into a company called "My company" (or the first registered company).
+
 ### Added
-- Company settings page (menu "Settings"): change the company name, the organisation number, and the review age for safety data sheets (1–10 years, default 3). The product list, its filters and the Excel/PDF export use this review age for "due for review".
-- Users page (menu "Users"): the company's users, a "Create invitation link" button (the link is shown once), and the open invitations with "Cancel".
-- Join page `/account/join?token=…`: a colleague opens the link, chooses an email and a password, and is signed in to the company that sent it.
-- Invitation links, part A (no pages yet): a user can invite a colleague into the company with a link that works once and for 7 days; only a SHA-256 fingerprint of the link's code is stored (`CompanyInvitations`, migration `AddInvitations`).
-- **Each company sees only its own data** (step 3 of accounts, decision 0009): products are linked to a company (migration `AddProductCompany`), and lists, search, editing, data sheets, PDF files and exports only show the signed-in user's company. Changing or deleting another company's product or data sheet fails, even with its id. Products from before move into "My company", or else the company registered first.
-- The sign-in cookie now carries the user's company (id and name); the company name is shown in the top bar. `ICurrentCompany` gives the signed-in user's company to the rest of the app, the base for keeping companies' data apart. Cookies from before companies existed ask the user to sign in again once.
-- **Companies** (step 2a of accounts): registering now creates the company (name, optional organisation number) and its first user. Every user belongs to one company (migration `AddCompanies`). Accounts created before this are put into one company called "My company". Products are linked to companies in the next step.
-- **Sign-in** (step 1c of accounts): create an account and sign in with email and password; every page and download now needs a signed-in user. Sign out from the top bar. Passwords: at least 10 characters with upper case, lower case and a digit; 5 wrong attempts lock the account for 5 minutes. For now anyone who can open the app can register.
-- User account tables of ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, …; migration `AddUserAccounts`), step 1b of accounts. No sign-in pages yet.
-- CI: when a migration is missing, EF Core generates it and CI attaches it (and prints it in the log) for review.
+- **Sign-in** with email and password (ASP.NET Core Identity, [decision 0009](docs/decisions/0009-accounts-with-aspnet-core-identity.md)): every page and download needs a signed-in user; sign out from the top bar. Passwords need at least 10 characters with upper case, lower case and a digit; 5 wrong attempts lock the account for 5 minutes.
+- **Companies:** registering creates the company (name, optional organisation number) and its first user. The company name is shown in the top bar.
+- **Each company sees only its own data:** lists, search, editing, data sheets, PDF files and exports show only the signed-in user's company. Changing or deleting another company's product or data sheet fails, even with its id.
+- **Invite a colleague:** the new **Users** page lists the company's users and creates invitation links. A link works once and for 7 days, can be cancelled, and only a SHA-256 fingerprint of it is stored. The colleague opens the link (`/account/join`), chooses an email and a password, and joins the company.
+- **Company settings** page: company name, organisation number, and the review age for safety data sheets (1–10 years, default 3). The product list, its filters and the Excel/PDF export use the company's review age for "due for review".
+- CI: when a migration is missing, EF Core generates it and CI prints it in the log for review.
 
 ### Changed
-- The example products that were added at startup in Development are gone: with accounts, each company starts with its own empty inventory.
+- **The database is required:** without a connection string the app stops at startup with the command to configure it, instead of keeping data in memory.
+- The example products added at startup in Development are gone: each company starts with an empty inventory.
 - Identity, EF Core and `dotnet-ef` updated to **10.0.16**, which fixes GHSA-47j5-f64q-w7xc in ASP.NET Core Identity.
-- **The database is now required** ([decision 0009](docs/decisions/0009-accounts-with-aspnet-core-identity.md)): without a connection string the app stops at startup with the command to configure it, instead of keeping data in memory. User accounts (next) need a database.
-
-### Fixed
-- The Settings page failed to open ("EditForm requires either a Model parameter…").
 
 ## [0.6.0] - 2026-12-09
 
@@ -128,7 +132,8 @@ The domain model: all business rules, no database or UI.
 - Clean Architecture solution on .NET 10, xUnit tests with architecture rules,
   shared build rules, GitHub Actions CI and branch protection. (#1–#6)
 
-[Unreleased]: https://github.com/aobeid1979/SDBkoll/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/aobeid1979/SDBkoll/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.3.0...v0.4.0

@@ -16,7 +16,7 @@ SDBkoll keeps it in one place: which products you have, how hazardous they are,
 and whether each data sheet is present and up to date. The goal is that a workshop
 uploads its data sheets as PDF files and an AI agent fills in the inventory.
 
-> **Status:** early development — version **0.6.0**. See the [roadmap](docs/roadmap.md).
+> **Status:** early development — version **0.7.0**. See the [roadmap](docs/roadmap.md).
 >
 > SDBkoll is a support tool. It does not replace the employer's legal responsibility
 > or professional advice.
@@ -26,7 +26,7 @@ uploads its data sheets as PDF files and an AI agent fills in the inventory.
 - **Product list** with name, supplier, hazard statements (H-phrases) and the official
   GHS pictograms.
 - **Data sheet status** for every product:
-  🟢 up to date · 🟠 due for review (older than 3 years by default) · 🔴 missing · not required.
+  🟢 up to date · 🟠 due for review (older than the company's review age, 3 years by default) · 🔴 missing · not required.
 - **Add product** form that validates H-codes and pictograms and shows clear error messages.
 - **Fill in from a safety data sheet:** upload the PDF and the form is filled in — product name,
   supplier, H-phrases (section 2 only), pictogram codes, revision date and language — for you to check and save.
@@ -43,8 +43,10 @@ uploads its data sheets as PDF files and an AI agent fills in the inventory.
 - **Export to Excel or PDF** (a printable kemikalieförteckning, A4 landscape with pictogram images).
   The export page lets you choose location, filter, search, revision / added / last edited date ranges, sorting and
   columns; it shows the dates your products have and counts the result before you download.
+- **Accounts and companies:** sign in with email and password; each company sees only its own inventory.
+  Invite colleagues with a one-time link from the **Users** page.
+- **Company settings:** company name, organisation number and the review age for data sheets (1–10 years).
 - **PostgreSQL storage**: products, data sheets and their PDF files survive a restart.
-- Example data in Development mode when the inventory is empty.
 
 ## Tech stack
 
@@ -158,7 +160,9 @@ When the app starts, the log shows **`Storage: PostgreSQL`**.
 
 Every page needs a signed-in user. The first time, open the app, click **Create one** on the
 sign-in page and register with your email and a password (at least 10 characters, with upper case,
-lower case and a digit). Accounts are stored in the same database (decision 0009).
+lower case and a digit). This creates your company and you as its first user.
+To add a colleague, open **Users**, click **Create invitation link** and send the link; it works once
+and for 7 days. Accounts are stored in the same database (decision 0009).
 
 At startup the app checks the database and stops with one clear message if it cannot be used:
 *Cannot reach the PostgreSQL database …* → start Docker and run `docker compose up -d`;
