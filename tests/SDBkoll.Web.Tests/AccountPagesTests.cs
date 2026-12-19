@@ -79,7 +79,9 @@ public sealed class AccountPagesTests(WebAppFactory app)
         Assert.Equal("/settings?saved=true", response.RedirectPath());
         var page = await browser.GetPageAsync("/settings?saved=true");
         Assert.Contains("The settings are saved.", page, StringComparison.Ordinal);
-        Assert.Contains("<span class=\"user-company\">Nya namnet AB</span>", page, StringComparison.Ordinal);
+        // The old name is gone everywhere, also from the top bar (the sign-in cookie was renewed).
+        Assert.DoesNotContain("Gamla namnet AB", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Nya namnet AB\"", page, StringComparison.Ordinal);
         Assert.Contains("value=\"556036-0793\"", page, StringComparison.Ordinal);
         Assert.Contains("value=\"5\"", page, StringComparison.Ordinal);
     }
