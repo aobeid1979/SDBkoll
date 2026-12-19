@@ -8,6 +8,28 @@ namespace SDBkoll.Web.Tests;
 /// </summary>
 internal static partial class Forms
 {
+    /// <summary>A password that meets the app's rules.</summary>
+    public const string GoodPassword = "Kemikalier2026";
+
+    /// <summary>A new, unique email, so every test has its own user and company.</summary>
+    public static string NewEmail() => $"user-{Guid.NewGuid():N}@example.se";
+
+    /// <summary>Registers a new company and its first user; afterwards the browser is signed in.</summary>
+    public static async Task RegisterAsync(this HttpClient browser, string companyName, string? email = null)
+    {
+        using var response = await browser.SubmitFormAsync("/account/register", "register", new Dictionary<string, string>
+        {
+            ["Input.CompanyName"] = companyName,
+            ["Input.OrganizationNumber"] = string.Empty,
+            ["Input.Email"] = email ?? NewEmail(),
+            ["Input.Password"] = GoodPassword,
+            ["Input.ConfirmPassword"] = GoodPassword,
+        });
+
+        // After registering, the app opens the product list.
+        Assert.Equal("/products", response.RedirectPath());
+    }
+
     /// <summary>Opens a page and returns its HTML, with HTML entities decoded (so "ö" can be compared).</summary>
     public static async Task<string> GetPageAsync(this HttpClient browser, string path)
     {

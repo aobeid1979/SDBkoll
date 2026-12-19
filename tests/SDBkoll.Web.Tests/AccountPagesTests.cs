@@ -13,7 +13,7 @@ namespace SDBkoll.Web.Tests;
 [Collection(WebAppTestGroup.Name)]
 public sealed class AccountPagesTests(WebAppFactory app)
 {
-    private const string GoodPassword = "Kemikalier2026";
+    private const string GoodPassword = Forms.GoodPassword;
 
     [Theory]
     [InlineData("/")]
@@ -44,7 +44,7 @@ public sealed class AccountPagesTests(WebAppFactory app)
     {
         using var browser = app.CreateBrowser();
 
-        await RegisterAsync(browser, "Bilverkstad i Jönköping AB", NewEmail());
+        await browser.RegisterAsync("Bilverkstad i Jönköping AB", NewEmail());
 
         Assert.Contains("Bilverkstad i Jönköping AB", await browser.GetPageAsync("/"), StringComparison.Ordinal);
     }
@@ -54,7 +54,7 @@ public sealed class AccountPagesTests(WebAppFactory app)
     {
         // The page failed to open before #60 ("EditForm requires either a Model parameter…").
         using var browser = app.CreateBrowser();
-        await RegisterAsync(browser, "Lackeriet i Huskvarna AB", NewEmail());
+        await browser.RegisterAsync("Lackeriet i Huskvarna AB", NewEmail());
 
         var page = await browser.GetPageAsync("/settings");
 
@@ -67,7 +67,7 @@ public sealed class AccountPagesTests(WebAppFactory app)
     public async Task SettingsPage_Save_StoresTheValues_AndRenewsTheCompanyName()
     {
         using var browser = app.CreateBrowser();
-        await RegisterAsync(browser, "Gamla namnet AB", NewEmail());
+        await browser.RegisterAsync("Gamla namnet AB", NewEmail());
 
         using var response = await browser.SubmitFormAsync("/settings", "company-settings", new Dictionary<string, string>
         {
@@ -90,7 +90,7 @@ public sealed class AccountPagesTests(WebAppFactory app)
     public async Task SettingsPage_WrongValues_ShowsTheMistakes()
     {
         using var browser = app.CreateBrowser();
-        await RegisterAsync(browser, "Plåtslageriet AB", NewEmail());
+        await browser.RegisterAsync("Plåtslageriet AB", NewEmail());
 
         using var response = await browser.SubmitFormAsync("/settings", "company-settings", new Dictionary<string, string>
         {
@@ -118,7 +118,7 @@ public sealed class AccountPagesTests(WebAppFactory app)
     {
         using var owner = app.CreateBrowser();
         var ownerEmail = NewEmail();
-        await RegisterAsync(owner, "Cykelverkstaden AB", ownerEmail);
+        await owner.RegisterAsync("Cykelverkstaden AB", ownerEmail);
         var token = await CreateInvitationAsync(ownerEmail);
         var joinPath = "/account/join?token=" + Uri.EscapeDataString(token);
 
@@ -144,22 +144,7 @@ public sealed class AccountPagesTests(WebAppFactory app)
         Assert.Contains(CompanyInvitations.InvalidLinkMessage, await again.GetPageAsync(joinPath), StringComparison.Ordinal);
     }
 
-    private static string NewEmail() => $"user-{Guid.NewGuid():N}@example.se";
-
-    private static async Task RegisterAsync(HttpClient browser, string companyName, string email)
-    {
-        using var response = await browser.SubmitFormAsync("/account/register", "register", new Dictionary<string, string>
-        {
-            ["Input.CompanyName"] = companyName,
-            ["Input.OrganizationNumber"] = string.Empty,
-            ["Input.Email"] = email,
-            ["Input.Password"] = GoodPassword,
-            ["Input.ConfirmPassword"] = GoodPassword,
-        });
-
-        // After registering, the app opens the product list.
-        Assert.Equal("/products", response.RedirectPath());
-    }
+    private static string NewEmail() => Forms.NewEmail();
 
     // What the "Create invitation link" button does (the Users page is interactive, so it is called directly).
     private async Task<string> CreateInvitationAsync(string ownerEmail)

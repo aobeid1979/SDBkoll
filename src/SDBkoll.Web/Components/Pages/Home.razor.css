@@ -1,0 +1,113 @@
+/* Styles for the home page (overview) only (Blazor scoped CSS). */
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 16rem;
+    padding: 1rem;
+    border: 1px solid #ccc;
+    border-left-width: 6px;
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+}
+
+.card:hover {
+    background: #f5f8fb;
+}
+
+.card .number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.card .label {
+    font-weight: 600;
+}
+
+.card small {
+    color: #555;
+}
+
+.card.ok {
+    border-left-color: #2e7d32;
+}
+
+.card.warning {
+    border-left-color: #ef8a00;
+}
+
+.card.danger {
+    border-left-color: #c62828;
+}
+
+.hint {
+    color: #555;
+}
+
+.note {
+    max-width: 48rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #ef8a00;
+    border-radius: 4px;
+    background: #fff7ec;
+}
+
+.all-good {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.to-do {
+    border-collapse: collapse;
+}
+
+.to-do th,
+.to-do td {
+    padding: 0.4rem 0.8rem;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge.missing {
+    background: #fdecea;
+    color: #c62828;
+}
+
+.badge.review {
+    background: #fff3e0;
+    color: #b35c00;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    background: #1f4e78;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button:hover {
+    background: #173b5c;
+}

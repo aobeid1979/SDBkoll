@@ -1,9 +1,120 @@
 @page "/"
+@using SDBkoll.Application.Products
+@inject InventoryOverview Overview
 
-<PageTitle>SDBkoll</PageTitle>
+@*
+    The home page: what needs to be done, at a glance (v0.8.0, first step towards reminders).
+    The numbers come from InventoryOverview (Application layer); the links open the product list
+    with the matching quick filter.
+*@
 
-<h1>SDBkoll</h1>
+<PageTitle>Overview – SDBkoll</PageTitle>
 
-<p>Chemical inventory and safety data sheet management for small workshops.</p>
+<h1>Overview</h1>
 
-<p><a href="products">Go to the product list →</a></p>
+@if (_overview is null)
+{
+    <p>Loading…</p>
+}
+else if (_overview.TotalProducts == 0)
+{
+    <section class="welcome">
+        <p>Your chemical inventory is empty. Add your products, ideally by uploading their safety data sheets (PDF).</p>
+        <p><a class="button" href="products/new">+ Add your first product</a></p>
+    </section>
+}
+else
+{
+    <div class="cards">
+        <a class="card" href="products">
+            <span class="number">@_overview.TotalProducts</span>
+            <span class="label">products</span>
+            <small>@_overview.HazardousProducts hazardous</small>
+        </a>
+        <a class="card @(_overview.MissingDataSheets > 0 ? "danger" : "ok")" href="products?filter=@ProductFilter.NeedsAttention">
+            <span class="number">@_overview.MissingDataSheets</span>
+            <span class="label">data sheets missing</span>
+            <small>Hazardous products without a safety data sheet</small>
+        </a>
+        <a class="card @(_overview.DueForReview > 0 ? "warning" : "ok")" href="products?filter=@ProductFilter.NeedsAttention">
+            <span class="number">@_overview.DueForReview</span>
+            <span class="label">due for review</span>
+            <small>Data sheet older than @_overview.ReviewYears @(_overview.ReviewYears == 1 ? "year" : "years")</small>
+        </a>
+        <a class="card ok" href="products">
+            <span class="number">@_overview.UpToDate</span>
+            <span class="label">up to date</span>
+        </a>
+    </div>
+
+    @* Not inside the card above: a link cannot contain another link. *@
+    <p class="hint">The review age (@_overview.ReviewYears @(_overview.ReviewYears == 1 ? "year" : "years")) can be changed in <a href="settings">Settings</a>.</p>
+
+    @if (_overview.PictogramProblems > 0)
+    {
+        <p class="note">
+            @_overview.PictogramProblems @(_overview.PictogramProblems == 1 ? "product has" : "products have")
+            pictograms that do not match the hazard statements. See "Missing" or "Not expected" in the <a href="products">product list</a>.
+        </p>
+    }
+
+    <section>
+        <h2>Needs attention</h2>
+        @if (_overview.NeedsAttentionCount == 0)
+        {
+            <p class="all-good">Nothing to do: every hazardous product has a data sheet that is up to date.</p>
+        }
+        else
+        {
+            <p>Ask the supplier for a data sheet, or for a newer version, then add it on the product's page.</p>
+            <table class="to-do">
+                <thead>
+                    <tr><th>Product</th><th>Supplier</th><th>Location</th><th>Data sheet</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in _overview.NeedsAttention)
+                    {
+                        <tr>
+                            <td>@product.Name</td>
+                            <td>@product.Supplier</td>
+                            <td>@product.Location</td>
+                            <td>
+                                @if (product.DataSheetStatus == DataSheetStatus.Missing)
+                                {
+                                    <span class="badge missing">Missing</span>
+                                }
+                                else
+                                {
+                                    <span class="badge review">Due for review</span>
+                                    <small>rev. @FormatDate(product.DataSheetRevisionDate)</small>
+                                }
+                            </td>
+                            <td><a href="products/@product.Id/edit" aria-label="Open @product.Name">Open</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (_overview.NeedsAttentionCount > _overview.NeedsAttention.Count)
+            {
+                <p>
+                    <a href="products?filter=@ProductFilter.NeedsAttention">
+                        Show all @_overview.NeedsAttentionCount products that need attention →
+                    </a>
+                </p>
+            }
+        }
+    </section>
+}
+
+@code {
+    private OverviewResult? _overview;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _overview = await Overview.ExecuteAsync();
+    }
+
+    // ISO format (2025-03-10), the same as on Swedish safety data sheets and the product list.
+    private static string FormatDate(DateOnly? date) =>
+        date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+}
